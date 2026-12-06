@@ -82,6 +82,7 @@ export type ChessSeatState = "open" | "mine" | "taken"
 export type ChessLobbyView = {
     queued: boolean,
     seats: { ChessSeatState }, -- index = seat; who holds each seat in the queue
+    multiSeat: boolean, -- whether the server lets one player hold several seats here
     match: ChessMatchView?, -- the player's current or just-finished match
 }
 

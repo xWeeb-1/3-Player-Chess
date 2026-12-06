@@ -4,7 +4,8 @@ return {
     -- chess
     chess = {
         -- One player may hold several seats (e.g. 1 and 3) in Studio for testing. Off in live
-        -- servers because one person playing two seats can gang up on the third.
+        -- servers because one person playing two seats can gang up on the third. A Team Test
+        -- server counts as live (its IsStudio() is false): set true while team testing.
         multiSeatOutsideStudio = false,
     },
 

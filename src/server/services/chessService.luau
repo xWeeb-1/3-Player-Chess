@@ -4,19 +4,14 @@
 -- Clients only send intent (join, leave, from/to cells); a move is accepted only from the
 -- player holding the seat whose turn it is, and shared/chess/match checks it is legal.
 -- State reaches clients through chessStore.getLobbyView and CharmSync.
-local RunService = game:GetService("RunService")
-
 local Charm = require("@game/ReplicatedStorage/Packages/Charm")
 local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
 local chessStore = require("../stores/chessStore")
-local config = require("@game/ReplicatedStorage/Shared/config")
 local remotes = require("@game/ReplicatedStorage/Shared/remotes")
 
 type Room = chessStore.Room
 
 local batch = Charm.batch
-
-local ALLOW_MULTI_SEAT = RunService:IsStudio() or config.chess.multiSeatOutsideStudio
 
 local nextRoomId = 0
 
@@ -116,7 +111,7 @@ local function seatsToTake(queue: { [number]: Player }, picked: { number }): { n
             table.insert(seats, seat)
         end
     end
-    if #seats > 1 and not ALLOW_MULTI_SEAT then
+    if #seats > 1 and not chessStore.ALLOW_MULTI_SEAT then
         return nil
     end
     if #seats == 0 then
