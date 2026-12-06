@@ -281,6 +281,71 @@ test("toFen follows a played match", function()
     )
 end)
 
+-- Knock outs (resign, timeout, leaving)
+
+test("a knocked out seat is skipped and the colours keep alternating", function()
+    local state = playAll(match.newMatch(), { "e2e4" }) -- seat 1 white; seat 2 to move black
+    state = assert(match.knockOut(state, 3, "resigned"))
+    expectEqual(state.result, nil, "result")
+    expectEqual(match.currentSeat(state), 2)
+    state = playAll(state, { "e7e5" }) -- seat 2 black
+    expectEqual(match.currentSeat(state), 1, "seat 3 skipped")
+    expectEqual(state.position.turn, "white")
+    state = playAll(state, { "g1f3" })
+    expectEqual(match.currentSeat(state), 2)
+    expectEqual(match.nextColorForSeat("black", 2, state.seatStates, 2), "black")
+    expectEqual(match.nextColorForSeat("black", 2, state.seatStates, 1), "white")
+    expectEqual(match.nextColorForSeat("black", 2, state.seatStates, 3), nil)
+end)
+
+test("knocking out the seat to move passes the same colour on", function()
+    local state = match.newMatch()
+    state = assert(match.knockOut(state, 1, "timeout"))
+    expectEqual(match.currentSeat(state), 2)
+    expectEqual(state.position.turn, "white")
+    local _, err = match.play(state, 1, cell("e2"), cell("e4"))
+    expectEqual(err, "notYourTurn")
+    state = playAll(state, { "e2e4" })
+    expectEqual(match.currentSeat(state), 3)
+end)
+
+test("next colours with everyone playing match the ply rotation", function()
+    local state = playAll(match.newMatch(), { "e2e4" })
+    for seat = 1, 3 do
+        expectEqual(
+            match.nextColorForSeat(state.position.turn, state.seat, state.seatStates, seat),
+            match.colorForPly(match.nextPlyForSeat(state.ply, seat)),
+            `seat {seat}`
+        )
+    end
+end)
+
+test("the last seat left wins", function()
+    local state = match.newMatch()
+    state = assert(match.knockOut(state, 2, "left"))
+    state = assert(match.knockOut(state, 1, "timeout"))
+    local result = assert(state.result)
+    expectEqual(result.winner, 3)
+    expectEqual(result.reason, "timeout")
+    local _, err = match.knockOut(state, 3, "resigned")
+    expectEqual(err, "finished")
+end)
+
+test("a seat can only be knocked out once", function()
+    local state = assert(match.knockOut(match.newMatch(), 2, "resigned"))
+    local _, err = match.knockOut(state, 2, "left")
+    expectEqual(err, "alreadyOut")
+end)
+
+test("checkmate after a knock out names the mating seat", function()
+    -- seat 2 out: seat 1 and 3 alternate, so seat 3 plays black and mates
+    local state = assert(match.knockOut(match.newMatch(), 2, "resigned"))
+    state = playAll(state, { "f2f3", "e7e5", "g2g4", "d8h4" })
+    local result = assert(state.result)
+    expectEqual(result.reason, "checkmate")
+    expectEqual(result.winner, 3)
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
     error("chess tests failed", 0)

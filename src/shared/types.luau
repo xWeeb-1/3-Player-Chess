@@ -45,23 +45,30 @@ export type ChessStatus =
 -- black, ply 3 seat 3 as white, ply 4 seat 1 as black, and so on.
 export type ChessSeat = number
 
+-- Whether a seat is still in the match, or how it was knocked out.
+export type ChessSeatStatus = "playing" | "resigned" | "timeout" | "left"
+
 export type ChessResultReason =
     "checkmate"
     | "stalemate"
     | "fiftyMoves"
     | "insufficientMaterial"
     | "repetition"
-    | "abandoned" -- a seated player left mid-match
+    | "resigned" -- the last opponent resigned
+    | "timeout" -- the last opponent ran out of time
+    | "abandoned" -- the last opponent left the game
 
 export type ChessResult = {
     reason: ChessResultReason,
-    winner: ChessSeat?, -- the seat that delivered checkmate; nil for a draw
+    winner: ChessSeat?, -- the mating seat, or the last seat left; nil for a draw
 }
 
 export type ChessMatch = {
     position: ChessPosition,
     ply: number, -- the ply about to be played, starting at 1
     repetitions: { [string]: number },
+    seat: ChessSeat, -- the seat to move; knocked out seats are skipped
+    seatStates: { ChessSeatStatus }, -- index = seat
     result: ChessResult?,
 }
 
@@ -70,7 +77,10 @@ export type ChessMatchView = {
     id: number,
     seats: { number }, -- UserId of the player in each seat
     fen: string, -- rules.fromFen(fen) rebuilds the position
-    ply: number, -- match.seatForPly(ply) and colorForPly(ply) say who moves next
+    ply: number,
+    turnSeat: ChessSeat, -- the seat to move
+    seatStates: { ChessSeatStatus }, -- index = seat; who is still playing
+    turnEndsAt: number?, -- workspace:GetServerTimeNow() when the move timer runs out
     lastMove: ChessMove?, -- from, to and promotion only
     result: ChessResult?,
 }

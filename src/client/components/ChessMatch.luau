@@ -7,8 +7,8 @@ local ChessBoard = require("./ChessBoard")
 local ChessPlayers = require("./ChessPlayers")
 local ChessPromotion = require("./ChessPromotion")
 local ChessResult = require("./ChessResult")
+local ChessTurnControls = require("./ChessTurnControls")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
-local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
 local chessUi = require("../utils/chessUi")
 local px = require("../utils/px")
 local remotes = require("@game/ReplicatedStorage/Shared/remotes")
@@ -54,7 +54,7 @@ local function ChessMatch(props: Props)
         if current.result ~= nil then
             return nil
         end
-        local seat = chessMatch.seatForPly(current.ply)
+        local seat = current.turnSeat
         return if current.seats[seat] == Players.LocalPlayer.UserId then seat else nil
     end)
 
@@ -154,7 +154,7 @@ local function ChessMatch(props: Props)
             local seat = if holdsManySeats() then ` (seat {myTurnSeat()})` else ""
             return `Your move as {color}{seat}.{check}`
         end
-        local mover = current.seats[chessMatch.seatForPly(current.ply)]
+        local mover = current.seats[current.turnSeat]
         return `{chessUi.playerName(mover)} is moving as {color}.`
     end
 
@@ -248,9 +248,14 @@ local function ChessMatch(props: Props)
                 view = view,
             },
 
+            ChessTurnControls {
+                layoutOrder = 3,
+                view = view,
+            },
+
             create "TextLabel" {
                 Name = "Hint",
-                LayoutOrder = 3,
+                LayoutOrder = 4,
                 Size = px.udim2(1, 0, 0, 80),
                 BackgroundTransparency = 1,
                 Text = "Click one of your pieces to see where it can go, then click a highlighted square. White is always at the bottom.",

@@ -73,6 +73,7 @@ Non-persistent game state (rounds, match timers, other players' visible statusâ€
 
 - **The server is authoritative.** Clients send *intent* ("buy item X"), never outcomes ("I now have 500 coins").
 - Every client argument is attacker-controlled, so validate even "harmless" remotes.
+- **Timers are server-side.** Store a deadline as `workspace:GetServerTimeNow() + seconds`, check it on the server (a `Heartbeat` loop in the service), and sync the deadline itself; clients count down to it with `usePolled` + `GetServerTimeNow()`. Never sync a ticking "seconds left" value, and never let the client report that time ran out (see chess `turnEndsAt`).
 - Validation thresholds and catalog prices live in `src/server/`. Remote definitions are shared.
 - One networking layer: no ad-hoc RemoteEvents, no second wrapper.
 - After a networked system, deliver the security summary (`examples/SECURITY_SUMMARY.md`).

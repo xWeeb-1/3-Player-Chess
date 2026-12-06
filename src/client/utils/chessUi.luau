@@ -37,7 +37,22 @@ local DRAW_REASONS: { [types.ChessResultReason]: string } = {
     fiftyMoves = "Fifty moves passed with no capture or pawn move.",
     insufficientMaterial = "Nobody has enough pieces left to checkmate.",
     repetition = "The same position came up three times.",
-    abandoned = "A player left the game.",
+}
+
+-- Why the last seat standing won.
+local WIN_REASONS: { [types.ChessResultReason]: string } = {
+    checkmate = "Checkmate.",
+    resigned = "Last player standing: the last opponent resigned.",
+    timeout = "Last player standing: the last opponent ran out of time.",
+    abandoned = "Last player standing: the last opponent left the game.",
+}
+
+-- Shown in place of a knocked out seat's next colour.
+local SEAT_STATUS: { [types.ChessSeatStatus]: string } = {
+    playing = "",
+    resigned = "Resigned",
+    timeout = "Out of time",
+    left = "Left the match",
 }
 
 local function pieceColor(color: types.ChessColor): Color3
@@ -71,10 +86,14 @@ local function describeResult(view: types.ChessMatchView): (string, string)
     if result.winner then
         local userId = view.seats[result.winner]
         local title = if isLocalPlayer(userId) then "You win!" else `{playerName(userId)} wins`
-        return title, "Checkmate."
+        return title, WIN_REASONS[result.reason] or ""
     end
-    local title = if result.reason == "abandoned" then "Match ended" else "Draw"
-    return title, DRAW_REASONS[result.reason] or ""
+    return "Draw", DRAW_REASONS[result.reason] or ""
+end
+
+-- 75 -> "1:15"
+local function formatSeconds(seconds: number): string
+    return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
 return {
@@ -88,4 +107,6 @@ return {
     isLocalPlayer = isLocalPlayer,
     playerName = playerName,
     describeResult = describeResult,
+    SEAT_STATUS = SEAT_STATUS,
+    formatSeconds = formatSeconds,
 }
