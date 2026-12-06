@@ -34,4 +34,6 @@ return {
         CHESS_CELL,
         (CHESS_PROMOTION :: any) :: types.ChessPieceKind?
     ),
+    -- knocks the sender's seat out of their match (the seat to move, if they hold several)
+    resignChess = lib.event(),
 }

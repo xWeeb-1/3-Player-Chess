@@ -24,6 +24,7 @@ export type Room = {
     userIds: { number }, -- kept so the view still names a player after they leave
     match: types.ChessMatch,
     lastMove: types.ChessMove?,
+    turnEndsAt: number?, -- workspace:GetServerTimeNow() when the seat to move times out
 }
 
 local getQueue, setQueue = signal({} :: { [types.ChessSeat]: Player }) -- seat -> queued player
@@ -42,6 +43,9 @@ local function toMatchView(room: Room): types.ChessMatchView
             seats = room.userIds,
             fen = rules.toFen(room.match.position),
             ply = room.match.ply,
+            turnSeat = room.match.seat,
+            seatStates = room.match.seatStates,
+            turnEndsAt = room.turnEndsAt,
             lastMove = room.lastMove,
             result = room.match.result,
         }

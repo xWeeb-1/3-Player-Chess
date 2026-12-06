@@ -7,6 +7,8 @@ return {
         -- servers because one person playing two seats can gang up on the third. A Team Test
         -- server counts as live (its IsStudio() is false): set true while team testing.
         multiSeatOutsideStudio = false,
+        -- Seconds each player has for a move. Running out knocks that player out.
+        moveSeconds = 60,
     },
 
     -- camera = {
