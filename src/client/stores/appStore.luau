@@ -9,11 +9,25 @@
 --       return round ~= nil and round.state == "playing"
 --   end)
 
+local Players = game:GetService("Players")
+
+local Charm = require("@game/ReplicatedStorage/Packages/Charm")
+local types = require("@game/ReplicatedStorage/Shared/types")
+
+-- chess
+local getChess, setChess = Charm.signal(nil :: types.ChessLobbyView?)
+
 -- Sync key -> setter. Keys must match the server's gameStore.syncGetters exactly.
 local syncSetters: { [string]: ((any) -> any) | {} } = {
     -- round = setRound,
+
+    -- chess
+    [`chess/{Players.LocalPlayer.UserId}`] = setChess,
 }
 
 return {
+    -- chess
+    getChess = getChess,
+
     syncSetters = syncSetters,
 }

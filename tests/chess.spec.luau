@@ -241,6 +241,33 @@ test("threefold repetition is a draw", function()
     expectEqual(result.winner, nil)
 end)
 
+test("toFen writes the start position", function()
+    expectEqual(
+        rules.toFen(rules.newPosition()),
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0"
+    )
+end)
+
+test("toFen round-trips through fromFen", function()
+    for _, text in
+        {
+            "r3k2r/8/8/3pP3/8/8/8/R3K2R w Kq d6 3",
+            "8/8/8/8/8/8/8/K6k b - - 49",
+            "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0",
+        }
+    do
+        expectEqual(rules.toFen(fen(text)), text)
+    end
+end)
+
+test("toFen follows a played match", function()
+    local state = playAll(match.newMatch(), { "e2e4", "e7e5", "g1f3" })
+    expectEqual(
+        rules.toFen(state.position),
+        "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1"
+    )
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
     error("chess tests failed", 0)

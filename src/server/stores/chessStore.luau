@@ -1,0 +1,76 @@
+-- Server-authoritative chess state: the queue, every room and who is seated where.
+-- Only chessService writes here. Each player's client receives their own ChessLobbyView
+-- through CharmSync (see getLobbyView and gameStore.syncGetters).
+local Charm = require("@game/ReplicatedStorage/Packages/Charm")
+local rules = require("@game/ReplicatedStorage/Shared/chess/rules")
+local types = require("@game/ReplicatedStorage/Shared/types")
+
+local computed = Charm.computed
+local signal = Charm.signal
+
+-- One three player match and its players. Server only: clients get a ChessMatchView.
+export type Room = {
+    id: number,
+    players: { Player }, -- index = seat
+    userIds: { number }, -- kept so the view still names a player after they leave
+    match: types.ChessMatch,
+    lastMove: types.ChessMove?,
+}
+
+local getQueue, setQueue = signal({} :: { Player })
+local getRooms, setRooms = signal({} :: { [number]: Room })
+local getSeated, setSeated = signal({} :: { [Player]: number }) -- player -> room id
+
+-- One view per room state, shared by the three players in it. Rooms are replaced (never
+-- mutated) on every move, so a weak cache keyed by the room table stays correct.
+local matchViews: { [Room]: types.ChessMatchView } = setmetatable({}, { __mode = "k" }) :: any
+
+local function toMatchView(room: Room): types.ChessMatchView
+    local view = matchViews[room]
+    if not view then
+        view = {
+            id = room.id,
+            seats = room.userIds,
+            fen = rules.toFen(room.match.position),
+            ply = room.match.ply,
+            lastMove = room.lastMove,
+            result = room.match.result,
+        }
+        matchViews[room] = view
+    end
+    return view
+end
+
+-- Cached so repeated `ready` calls hand CharmSync the same getter for the same key.
+local lobbyViews: { [Player]: () -> types.ChessLobbyView } = {}
+
+local function getLobbyView(player: Player): () -> types.ChessLobbyView
+    local getter = lobbyViews[player]
+    if not getter then
+        getter = computed(function(): types.ChessLobbyView
+            local roomId = getSeated()[player]
+            local room = if roomId then getRooms()[roomId] else nil
+            return {
+                queued = table.find(getQueue(), player) ~= nil,
+                match = if room then toMatchView(room) else nil,
+            }
+        end)
+        lobbyViews[player] = getter
+    end
+    return getter :: () -> types.ChessLobbyView
+end
+
+local function removePlayer(player: Player)
+    lobbyViews[player] = nil
+end
+
+return {
+    getQueue = getQueue,
+    setQueue = setQueue,
+    getRooms = getRooms,
+    setRooms = setRooms,
+    getSeated = getSeated,
+    setSeated = setSeated,
+    getLobbyView = getLobbyView,
+    removePlayer = removePlayer,
+}

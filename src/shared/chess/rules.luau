@@ -217,13 +217,56 @@ local function fromFen(fen: string): Position?
     }
 end
 
+local function pieceLetter(piece: Piece): string
+    local letter = if piece.kind == "knight" then "n" else string.sub(piece.kind, 1, 1)
+    return if piece.color == "white" then string.upper(letter) else letter
+end
+
+-- Writes the same five FEN fields fromFen reads. The server syncs positions to clients as FEN,
+-- because a board keyed by cell number is a sparse array, which remotes can't carry intact.
+local function toFen(position: Position): string
+    local rows = table.create(8)
+    for rank = 8, 1, -1 do
+        local row, empty = "", 0
+        for file = 1, 8 do
+            local piece = position.board[cellOf(file, rank)]
+            if piece then
+                if empty > 0 then
+                    row ..= tostring(empty)
+                    empty = 0
+                end
+                row ..= pieceLetter(piece)
+            else
+                empty += 1
+            end
+        end
+        if empty > 0 then
+            row ..= tostring(empty)
+        end
+        table.insert(rows, row)
+    end
+    local rights = position.castling
+    local castling = table.concat({
+        if rights.white.king then "K" else "",
+        if rights.white.queen then "Q" else "",
+        if rights.black.king then "k" else "",
+        if rights.black.queen then "q" else "",
+    })
+    return table.concat({
+        table.concat(rows, "/"),
+        if position.turn == "white" then "w" else "b",
+        if castling == "" then "-" else castling,
+        if position.enPassant then cellName(position.enPassant) else "-",
+        tostring(position.halfmoveClock),
+    }, " ")
+end
+
 -- Identifies a position for repetition counting: pieces, side to move, castling rights and
 -- the en passant cell (only when a capture onto it is actually possible).
 local function positionKey(position: Position): string
     local parts = table.create(64, ".")
     for cell, piece in position.board do
-        local letter = if piece.kind == "knight" then "n" else string.sub(piece.kind, 1, 1)
-        parts[cell] = if piece.color == "white" then string.upper(letter) else letter
+        parts[cell] = pieceLetter(piece)
     end
     local passant = "-"
     local target = position.enPassant
@@ -579,6 +622,7 @@ return {
 
     newPosition = newPosition,
     fromFen = fromFen,
+    toFen = toFen,
     positionKey = positionKey,
     findKing = findKing,
     isAttacked = isAttacked,
