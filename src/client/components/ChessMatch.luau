@@ -7,6 +7,7 @@ local ChessBoard = require("./ChessBoard")
 local ChessPlayers = require("./ChessPlayers")
 local ChessPromotion = require("./ChessPromotion")
 local ChessResult = require("./ChessResult")
+local ChessSounds = require("./ChessSounds")
 local ChessTurnControls = require("./ChessTurnControls")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
 local chessUi = require("../utils/chessUi")
@@ -165,6 +166,11 @@ local function ChessMatch(props: Props)
         Size = px.offset(BOARD_SIZE + GAP + PANEL_WIDTH, BOARD_SIZE),
         BackgroundTransparency = 1,
 
+        ChessSounds {
+            view = view,
+            position = position,
+        },
+
         create "Frame" {
             Name = "BoardArea",
             Size = px.offset(BOARD_SIZE, BOARD_SIZE),
@@ -172,6 +178,9 @@ local function ChessMatch(props: Props)
 
             ChessBoard {
                 position = position,
+                ply = function()
+                    return view().ply
+                end,
                 selected = selected,
                 targets = targets,
                 lastMove = function()

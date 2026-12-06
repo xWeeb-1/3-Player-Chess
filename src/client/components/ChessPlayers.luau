@@ -1,5 +1,6 @@
 -- The three seats: who sits there, whose turn it is and which colour each plays next, or
 -- how a knocked out seat left the match.
+local ChessPiece = require("./ChessPiece")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
 local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
 local chessUi = require("../utils/chessUi")
@@ -64,25 +65,19 @@ local function ChessPlayers(props: Props)
             },
 
             -- a king in the colour this seat plays next
-            create "TextLabel" {
+            create "Frame" {
                 Name = "Color",
                 Position = px.offset(10, 0),
                 Size = px.udim2(0, 52, 1, 0),
                 BackgroundTransparency = 1,
-                Text = chessUi.GLYPHS.king,
-                TextSize = px(46),
-                TextColor3 = function()
-                    return chessUi.pieceColor(nextColor())
-                end,
-                TextTransparency = function()
-                    return if status() == "playing" then 0 else 0.7
-                end,
 
-                create "UIStroke" {
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-                    Thickness = px.scale(1.5),
-                    Color = function()
-                        return chessUi.pieceOutline(nextColor())
+                ChessPiece {
+                    piece = function(): types.ChessPiece
+                        return { kind = "king", color = nextColor() }
+                    end,
+                    glyphSize = 46,
+                    transparency = function()
+                        return if status() == "playing" then 0 else 0.7
                     end,
                 },
             },

@@ -1,5 +1,6 @@
 -- Picker shown over the board when a pawn reaches the last rank.
 -- Clicking outside the picker cancels the move.
+local ChessPiece = require("./ChessPiece")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
 local chessUi = require("../utils/chessUi")
 local colors = require("@game/ReplicatedStorage/Shared/utils/colors")
@@ -26,21 +27,17 @@ local function ChessPromotion(props: Props)
             Size = px.offset(96, 96),
             AutoButtonColor = true,
             BackgroundColor3 = COLORS.lightSquare,
-            Text = chessUi.GLYPHS[kind],
-            TextSize = px(72),
-            TextColor3 = function()
-                return chessUi.pieceColor(props.color())
-            end,
+            Text = "",
 
             create "UICorner" {
                 CornerRadius = px.udim(0, 10),
             },
-            create "UIStroke" {
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-                Thickness = px.scale(1.5),
-                Color = function()
-                    return chessUi.pieceOutline(props.color())
+
+            ChessPiece {
+                piece = function()
+                    return { kind = kind, color = props.color() } :: types.ChessPiece
                 end,
+                glyphSize = 72,
             },
 
             Activated = function()

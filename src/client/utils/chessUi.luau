@@ -1,7 +1,8 @@
 -- Look and wording of the 2D chess board UI, shared by the Chess* components.
--- Pieces are Unicode chess glyphs for now; real images can replace GLYPHS later
--- (user-uploaded ids in shared/assets/images.luau).
+-- Pieces use the uploaded images in shared/assets/images.luau (chess<Color><Kind>) and fall
+-- back to the Unicode GLYPHS for any piece that has no id yet.
 local Players = game:GetService("Players")
+local images = require("@game/ReplicatedStorage/Shared/assets/images")
 local types = require("@game/ReplicatedStorage/Shared/types")
 
 local GLYPHS: { [types.ChessPieceKind]: string } = {
@@ -68,6 +69,12 @@ local function colorName(color: types.ChessColor): string
     return if color == "white" then "White" else "Black"
 end
 
+-- Uploaded image id for a piece (images.chessWhiteKing, ...), or nil when none is registered.
+local function pieceImage(piece: types.ChessPiece): string?
+    local kind = string.upper(string.sub(piece.kind, 1, 1)) .. string.sub(piece.kind, 2)
+    return images[`chess{colorName(piece.color)}{kind}`]
+end
+
 local function isLocalPlayer(userId: number): boolean
     return userId == Players.LocalPlayer.UserId
 end
@@ -103,6 +110,7 @@ return {
     FONT_BOLD = FONT_BOLD,
     pieceColor = pieceColor,
     pieceOutline = pieceOutline,
+    pieceImage = pieceImage,
     colorName = colorName,
     isLocalPlayer = isLocalPlayer,
     playerName = playerName,

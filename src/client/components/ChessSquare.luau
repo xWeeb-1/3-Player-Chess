@@ -1,4 +1,5 @@
--- One square of the 2D board: colour, piece glyph, highlight and move markers.
+-- One square of the 2D board: colour, piece, highlight and move markers.
+local ChessPiece = require("./ChessPiece")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
 local chessUi = require("../utils/chessUi")
 local colors = require("@game/ReplicatedStorage/Shared/utils/colors")
@@ -71,28 +72,17 @@ local function ChessSquare(props: Props)
             return if hovering() then colors.lighten(color, 0.08) else color
         end,
 
-        Text = function()
-            local piece = props.piece()
-            return if piece then chessUi.GLYPHS[piece.kind] else ""
-        end,
-        TextSize = px(66),
-        TextColor3 = function()
-            local piece = props.piece()
-            return if piece then chessUi.pieceColor(piece.color) else COLORS.text
-        end,
+        Text = "",
 
-        create "UIStroke" {
-            ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-            Thickness = px.scale(1.5),
-            Color = function()
-                local piece = props.piece()
-                return if piece then chessUi.pieceOutline(piece.color) else COLORS.backdrop
-            end,
+        ChessPiece {
+            piece = props.piece,
+            glyphSize = 66,
         },
 
         if props.showFile
             then create "TextLabel" {
                 Name = "File",
+                ZIndex = 2,
                 AnchorPoint = Vector2.new(1, 1),
                 Position = px.udim2(1, -4, 1, -2),
                 Size = px.offset(16, 18),
@@ -110,6 +100,7 @@ local function ChessSquare(props: Props)
         if props.showRank
             then create "TextLabel" {
                 Name = "Rank",
+                ZIndex = 2,
                 Position = px.offset(4, 2),
                 Size = px.offset(16, 18),
                 BackgroundTransparency = 1,
@@ -129,6 +120,7 @@ local function ChessSquare(props: Props)
         end, function()
             return create "Frame" {
                 Name = "MoveDot",
+                ZIndex = 2,
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
                 Size = UDim2.fromScale(0.3, 0.3),
@@ -147,6 +139,7 @@ local function ChessSquare(props: Props)
         end, function()
             return create "Frame" {
                 Name = "CaptureRing",
+                ZIndex = 2,
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
                 Size = UDim2.fromScale(0.9, 0.9),
