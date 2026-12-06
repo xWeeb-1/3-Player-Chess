@@ -51,6 +51,7 @@ export type ChessResultReason =
     | "fiftyMoves"
     | "insufficientMaterial"
     | "repetition"
+    | "abandoned" -- a seated player left mid-match
 
 export type ChessResult = {
     reason: ChessResultReason,
@@ -62,6 +63,22 @@ export type ChessMatch = {
     ply: number, -- the ply about to be played, starting at 1
     repetitions: { [string]: number },
     result: ChessResult?,
+}
+
+-- What a seated player's client receives about their match (synced by the server).
+export type ChessMatchView = {
+    id: number,
+    seats: { number }, -- UserId of the player in each seat
+    fen: string, -- rules.fromFen(fen) rebuilds the position
+    ply: number, -- match.seatForPly(ply) and colorForPly(ply) say who moves next
+    lastMove: ChessMove?, -- from, to and promotion only
+    result: ChessResult?,
+}
+
+-- Synced to each player under `chess/{UserId}`.
+export type ChessLobbyView = {
+    queued: boolean,
+    match: ChessMatchView?, -- the player's current or just-finished match
 }
 
 export type Cleanup = () -> ()

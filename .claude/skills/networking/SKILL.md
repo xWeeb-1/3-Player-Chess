@@ -65,6 +65,7 @@ Non-persistent game state (rounds, match timers, other players' visible statusâ€
 **Payloads:** `{ CharmSync.SyncPayload }`, i.e. an array of `{ type = "init" | "patch", data = { [key]: value } }`.
 - `init` calls the setter with the full value; `patch` calls it with an update function.
 - Deleted values travel as `{ __none = "__none" }` (`CharmSync.isNone`). The client applies them as `nil`.
+- Synced values must survive plain remote arguments: no sparse arrays or mixed tables. Encode them instead, as chess does by syncing the board as a FEN string (`rules.toFen`, rebuilt with `rules.fromFen`) rather than the `{ [cell]: piece }` map.
 
 **`ready` handling:** this is the only client input in the sync flow. It takes no arguments and must be idempotent: re-subscribing existing keys does nothing.
 
