@@ -13,7 +13,7 @@ version = "0.4.11"
 dependencies = []
 
 [[package]]
-name = "gasolino/questale"
+name = "gasolino/project-template"
 version = "0.1.0"
 dependencies = [["Charm", "littensy/charm@0.11.0"], ["CharmSync", "littensy/charm-sync@0.4.1"], ["DataServiceTyped", "leifstout/dataservicetyped@1.0.4"], ["Vide", "centau/vide@0.4.0"], ["VideCharm", "littensy/vide-charm@0.4.0"], ["gt", "corecii/greentea@0.4.11"]]
 
