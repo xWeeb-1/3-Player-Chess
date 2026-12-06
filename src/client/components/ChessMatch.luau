@@ -48,18 +48,28 @@ local function ChessMatch(props: Props)
         return rules.fromFen(view().fen) or rules.newPosition()
     end)
 
-    local mySeat = derive(function(): number
-        return table.find(view().seats, Players.LocalPlayer.UserId) or 1
+    -- the seat to move, when this client holds it (a Studio tester may hold several seats)
+    local myTurnSeat = derive(function(): number?
+        local current = view()
+        if current.result ~= nil then
+            return nil
+        end
+        local seat = chessMatch.seatForPly(current.ply)
+        return if current.seats[seat] == Players.LocalPlayer.UserId then seat else nil
     end)
 
     local isMyTurn = derive(function()
-        local current = view()
-        return current.result == nil and chessMatch.seatForPly(current.ply) == mySeat()
+        return myTurnSeat() ~= nil
     end)
 
-    -- the colour this player moves next; the board faces it
-    local myColor = derive(function(): types.ChessColor
-        return chessMatch.colorForPly(chessMatch.nextPlyForSeat(view().ply, mySeat()))
+    local holdsManySeats = derive(function()
+        local count = 0
+        for _, userId in view().seats do
+            if userId == Players.LocalPlayer.UserId then
+                count += 1
+            end
+        end
+        return count > 1
     end)
 
     local checkCell = derive(function(): Cell?
@@ -141,7 +151,8 @@ local function ChessMatch(props: Props)
         local color = chessUi.colorName(position().turn)
         if isMyTurn() then
             local check = if checkCell() then " You're in check!" else ""
-            return `Your move as {color}.{check}`
+            local seat = if holdsManySeats() then ` (seat {myTurnSeat()})` else ""
+            return `Your move as {color}{seat}.{check}`
         end
         local mover = current.seats[chessMatch.seatForPly(current.ply)]
         return `{chessUi.playerName(mover)} is moving as {color}.`
@@ -161,7 +172,6 @@ local function ChessMatch(props: Props)
 
             ChessBoard {
                 position = position,
-                orientation = myColor,
                 selected = selected,
                 targets = targets,
                 lastMove = function()
@@ -243,7 +253,7 @@ local function ChessMatch(props: Props)
                 LayoutOrder = 3,
                 Size = px.udim2(1, 0, 0, 80),
                 BackgroundTransparency = 1,
-                Text = "Click one of your pieces to see where it can go, then click a highlighted square. The board turns to face the colour you play next.",
+                Text = "Click one of your pieces to see where it can go, then click a highlighted square. White is always at the bottom.",
                 TextWrapped = true,
                 FontFace = chessUi.FONT,
                 TextSize = px(18),

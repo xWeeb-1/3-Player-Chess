@@ -1,15 +1,22 @@
--- Three player chess on the server. Players join a queue; every three queued players are
--- seated in a new room in join order (seat 1, 2, 3). Clients only send intent (join, leave,
--- from/to cells); shared/chess/match decides whose turn it is and whether a move is legal.
+-- Three player chess on the server. Players queue for seats 1, 2 and 3 (picked in the lobby,
+-- or any free seat); once every seat is held, the holders are seated in a new room. In Studio
+-- (or with config.chess.multiSeatOutsideStudio) one player may hold several seats for testing.
+-- Clients only send intent (join, leave, from/to cells); a move is accepted only from the
+-- player holding the seat whose turn it is, and shared/chess/match checks it is legal.
 -- State reaches clients through chessStore.getLobbyView and CharmSync.
+local RunService = game:GetService("RunService")
+
 local Charm = require("@game/ReplicatedStorage/Packages/Charm")
 local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
 local chessStore = require("../stores/chessStore")
+local config = require("@game/ReplicatedStorage/Shared/config")
 local remotes = require("@game/ReplicatedStorage/Shared/remotes")
 
 type Room = chessStore.Room
 
 local batch = Charm.batch
+
+local ALLOW_MULTI_SEAT = RunService:IsStudio() or config.chess.multiSeatOutsideStudio
 
 local nextRoomId = 0
 
@@ -78,27 +85,76 @@ local function startRoom(players: { Player })
     end)
 end
 
+local function isQueued(player: Player): boolean
+    for _, holder in chessStore.getQueue() do
+        if holder == player then
+            return true
+        end
+    end
+    return false
+end
+
 local function removeFromQueue(player: Player)
     local queue = chessStore.getQueue()
-    local index = table.find(queue, player)
-    if index then
-        local copy = table.clone(queue)
-        table.remove(copy, index)
-        chessStore.setQueue(copy)
+    local copy = table.clone(queue)
+    for seat, holder in queue do
+        if holder == player then
+            copy[seat] = nil
+        end
     end
+    chessStore.setQueue(copy)
+end
+
+-- The seats a join request may take, or nil when it asks for a taken seat or (outside
+-- Studio) for more than one. No seats picked means the first free one.
+local function seatsToTake(queue: { [number]: Player }, picked: { number }): { number }?
+    local seats = {}
+    for _, seat in picked do
+        if queue[seat] then
+            return nil
+        elseif not table.find(seats, seat) then
+            table.insert(seats, seat)
+        end
+    end
+    if #seats > 1 and not ALLOW_MULTI_SEAT then
+        return nil
+    end
+    if #seats == 0 then
+        for seat = 1, chessMatch.SEATS do
+            if not queue[seat] then
+                return { seat }
+            end
+        end
+        return nil
+    end
+    return seats
 end
 
 local function onJoinQueue(player: Player, ...: unknown)
-    remotes.assert(remotes.joinChessQueue, ...)
-    if table.find(chessStore.getQueue(), player) or isPlaying(player) then
+    local picked = remotes.assert(remotes.joinChessQueue, ...)
+    if isQueued(player) or isPlaying(player) then
+        return
+    end
+    local seats = seatsToTake(chessStore.getQueue(), picked)
+    if not seats then
         return
     end
     batch(function()
         unseat(player) -- leaves a finished match, if any
         local queue = table.clone(chessStore.getQueue())
-        table.insert(queue, player)
-        if #queue >= chessMatch.SEATS then
-            startRoom(queue)
+        for _, seat in seats do
+            queue[seat] = player
+        end
+        local players: { Player } = {}
+        for seat = 1, chessMatch.SEATS do
+            local holder = queue[seat]
+            if not holder then
+                break
+            end
+            players[seat] = holder
+        end
+        if #players == chessMatch.SEATS then
+            startRoom(players)
             queue = {}
         end
         chessStore.setQueue(queue)
@@ -116,11 +172,13 @@ local function onPlayMove(player: Player, ...: unknown)
     if not room then
         return
     end
-    local seat = table.find(room.players, player)
-    if not seat then
+    -- only the player holding the seat to move may move; with several seats held, the
+    -- current one is the one being played
+    local seat = chessMatch.currentSeat(room.match)
+    if room.players[seat] ~= player then
         return
     end
-    -- play() rejects finished matches, the wrong seat and illegal moves
+    -- play() rejects finished matches and illegal moves
     local nextMatch = chessMatch.play(room.match, seat, from, to, promotion)
     if not nextMatch then
         return
