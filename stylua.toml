@@ -1,0 +1,11 @@
+# stylua.toml
+column_width = 100
+line_endings = "Unix"
+indent_type = "Spaces"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+call_parentheses = "Input"
+syntax = "Luau"
+
+[sort_requires]
+enabled = true
