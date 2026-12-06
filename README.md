@@ -1,11 +1,10 @@
-# Read Me
+# 3 Player Chess
 
-This is a template project that roughly follows the Roblox game architecture I want to achieve
-by using Vide. Networking goes through a typed RemoteEvent wrapper (`shared/remotes`, validated with greentea), persistent player data through DataServiceTyped, and server game state is synced to clients with Charm + CharmSync. The server side is otherwise largely the same as any other roblox project.
+A Roblox game of chess for three players, built with Vide. The client UI and input are written as reactive Vide components, networking goes through a typed RemoteEvent wrapper (`shared/remotes`, validated with greentea), persistent player data goes through DataServiceTyped, and server game state is synced to clients with Charm + CharmSync. The server is authoritative over the game, as in any other Roblox project.
 
 Detailed conventions for each layer live in `.claude/skills/` (project-structure, vide, input-state, networking, data-layer).
 
-Using Vide allows to create UI quickly using components, and keeps UI reactive to changing game state. Vide is also applicable outside of just UI, in this example it is used to implement a player input system as well, but the possibilities are endless.
+Vide keeps the UI reactive to changing game state, and it is used outside of UI too: the player input system is also built on it.
 
 ## General rules to follow
 
