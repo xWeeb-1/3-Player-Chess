@@ -1,13 +1,21 @@
 -- Server-authoritative chess state: the seat queue, every room and who is seated where.
 -- Only chessService writes here. Each player's client receives their own ChessLobbyView
 -- through CharmSync (see getLobbyView and gameStore.syncGetters).
+local RunService = game:GetService("RunService")
+
 local Charm = require("@game/ReplicatedStorage/Packages/Charm")
 local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
+local config = require("@game/ReplicatedStorage/Shared/config")
 local rules = require("@game/ReplicatedStorage/Shared/chess/rules")
 local types = require("@game/ReplicatedStorage/Shared/types")
 
 local computed = Charm.computed
 local signal = Charm.signal
+
+-- Whether one player may hold several seats. Decided here only and synced to clients, because
+-- a client's own IsStudio() can disagree with the server's: in a Team Test the client runs in
+-- Studio but the server does not, and Team Test servers can't be told apart from live ones.
+local ALLOW_MULTI_SEAT: boolean = RunService:IsStudio() or config.chess.multiSeatOutsideStudio
 
 -- One three player match and its players. Server only: clients get a ChessMatchView.
 export type Room = {
@@ -66,6 +74,7 @@ local function getLobbyView(player: Player): () -> types.ChessLobbyView
             return {
                 queued = queued,
                 seats = seats,
+                multiSeat = ALLOW_MULTI_SEAT,
                 match = if room then toMatchView(room) else nil,
             }
         end)
@@ -79,6 +88,7 @@ local function removePlayer(player: Player)
 end
 
 return {
+    ALLOW_MULTI_SEAT = ALLOW_MULTI_SEAT,
     getQueue = getQueue,
     setQueue = setQueue,
     getRooms = getRooms,

@@ -1,6 +1,7 @@
 -- Shown when the player has no match: pick seats and join the queue, or cancel while waiting.
--- With no seat picked, Find match takes any free seat. In Studio (or with
--- config.chess.multiSeatOutsideStudio) several seats can be picked to test on one client.
+-- With no seat picked, Find match takes any free seat. Several seats can be picked only when
+-- the server allows it (synced as `multiSeat`: Studio, or config.chess.multiSeatOutsideStudio).
+-- The client never decides this itself, so it can't offer a join the server would drop.
 local ChessButton = require("./ChessButton")
 local ChessSeatButton = require("./ChessSeatButton")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
@@ -18,6 +19,7 @@ local COLORS = chessUi.COLORS
 type Props = {
     queued: () -> boolean,
     seats: () -> { types.ChessSeatState },
+    multiSeat: () -> boolean,
 }
 
 local function listSeats(seats: { number }): string
@@ -58,7 +60,7 @@ local function ChessLobby(props: Props)
             return
         end
         local isPicked = picked()[seat] == true
-        local nextPicks = if chessUi.ALLOW_MULTI_SEAT then table.clone(picked()) else {}
+        local nextPicks = if props.multiSeat() then table.clone(picked()) else {}
         nextPicks[seat] = if isPicked then nil else true
         picked(nextPicks)
     end
@@ -124,8 +126,8 @@ local function ChessLobby(props: Props)
                     local noun = if #seats > 1 then "seats" else "seat"
                     return `Waiting in {noun} {listSeats(seats)}. The match starts when all three seats are filled.`
                 end
-                local pick = if chessUi.ALLOW_MULTI_SEAT
-                    then "Pick one or more seats (Studio), or none for any free seat."
+                local pick = if props.multiSeat()
+                    then "Pick one or more seats (testing), or none for any free seat."
                     else "Pick a seat, or none for any free seat."
                 return `Three players share one board and take turns. Colours alternate, so you play both white and black. Whoever delivers checkmate wins. {pick}`
             end,

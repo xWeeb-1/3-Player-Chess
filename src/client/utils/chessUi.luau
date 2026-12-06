@@ -2,13 +2,7 @@
 -- Pieces are Unicode chess glyphs for now; real images can replace GLYPHS later
 -- (user-uploaded ids in shared/assets/images.luau).
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-
-local config = require("@game/ReplicatedStorage/Shared/config")
 local types = require("@game/ReplicatedStorage/Shared/types")
-
--- Whether the lobby lets this player pick more than one seat. The server checks the same rule.
-local ALLOW_MULTI_SEAT = RunService:IsStudio() or config.chess.multiSeatOutsideStudio
 
 local GLYPHS: { [types.ChessPieceKind]: string } = {
     king = "♚",
@@ -84,7 +78,6 @@ local function describeResult(view: types.ChessMatchView): (string, string)
 end
 
 return {
-    ALLOW_MULTI_SEAT = ALLOW_MULTI_SEAT,
     GLYPHS = GLYPHS,
     COLORS = COLORS,
     FONT = FONT,

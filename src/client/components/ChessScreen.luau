@@ -13,6 +13,7 @@ local useSignalState = VideCharm.useSignalState
 local function ChessScreen()
     local isQueued = useSignalState(appStore.isChessQueued)
     local seats = useSignalState(appStore.getChessSeats)
+    local multiSeat = useSignalState(appStore.isChessMultiSeat)
     local match = useSignalState(appStore.getChessMatch)
 
     local inMatch = function()
@@ -30,6 +31,7 @@ local function ChessScreen()
             return ChessLobby {
                 queued = isQueued,
                 seats = seats,
+                multiSeat = multiSeat,
             }
         end),
 
