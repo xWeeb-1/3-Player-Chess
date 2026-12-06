@@ -16,6 +16,14 @@ local types = require("@game/ReplicatedStorage/Shared/types")
 
 -- chess
 local getChess, setChess = Charm.signal(nil :: types.ChessLobbyView?)
+local isChessQueued = Charm.computed(function(): boolean
+    local chess = getChess()
+    return chess ~= nil and chess.queued
+end)
+local getChessMatch = Charm.computed(function(): types.ChessMatchView?
+    local chess = getChess()
+    return if chess then chess.match else nil
+end)
 
 -- Sync key -> setter. Keys must match the server's gameStore.syncGetters exactly.
 local syncSetters: { [string]: ((any) -> any) | {} } = {
@@ -28,6 +36,8 @@ local syncSetters: { [string]: ((any) -> any) | {} } = {
 return {
     -- chess
     getChess = getChess,
+    isChessQueued = isChessQueued,
+    getChessMatch = getChessMatch,
 
     syncSetters = syncSetters,
 }
