@@ -14,6 +14,7 @@ description: Folder layout, naming, requires, entry points, config/types placeme
 | `src/server/` | `ServerScriptService.Server` | Server-only code |
 | `src/client/` | `StarterPlayer.StarterPlayerScripts.Client` | Client-only code |
 | `assets/` | *(not synced)* | Source art for uploaded assets |
+| `tests/` | *(not synced)* | `*.spec.luau` tests for pure modules, run with the standalone `luau` CLI |
 
 - `src/server/lib/main.server.luau` and `src/client/lib/app.client.luau` are **the only entry points**. Systems are modules started from them, in order.
 - `src/server/services/`: server systems (`xService.luau`) exposing `start()` plus `removePlayer` etc., started from `main.server.luau`. The template ships `dataService` (profile loading + migrations) and `syncService` (CharmSync).
@@ -64,6 +65,10 @@ wally-package-types --sourcemap sourcemap.json Packages/
 If you believe an additional library is needed, ask first, then install it with Wally.
 
 Current deps: Vide, Charm, CharmSync, VideCharm, DataServiceTyped, gt (greentea).
+
+## Tests
+
+Pure-logic modules (no Roblox APIs, like `src/shared/chess/`) get tests in `tests/<feature>.spec.luau`, run with `luau tests/<feature>.spec.luau` (the CLI from github.com/luau-lang/luau releases). For these to run outside Roblox, the module under test and everything it requires must use relative requires (`./rules`, `../types`), not `@game/...`. Each spec prints a pass/fail count and errors if anything failed.
 
 ## Delivery
 
