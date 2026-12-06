@@ -84,7 +84,7 @@ local function ChessResult(props: Props)
                 primary = true,
                 text = "Play again",
                 onActivated = function()
-                    remotes.joinChessQueue:FireServer()
+                    remotes.joinChessQueue:FireServer({}) -- first free seat
                 end,
             },
         },

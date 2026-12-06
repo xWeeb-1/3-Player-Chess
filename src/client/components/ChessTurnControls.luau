@@ -65,7 +65,7 @@ local function ChessTurnControls(props: Props)
 
     local function onActivated()
         if not stillPlaying() then
-            remotes.joinChessQueue:FireServer() -- also leaves this match
+            remotes.joinChessQueue:FireServer({}) -- first free seat; also leaves this match
         elseif confirming() then
             confirmingSince(nil)
             remotes.resignChess:FireServer()
