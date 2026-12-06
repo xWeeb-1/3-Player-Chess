@@ -8,6 +8,8 @@ local types = require("@game/ReplicatedStorage/Shared/types")
 
 -- chess
 local CHESS_CELL = gt.number({ integer = true, range = "[1, 64]" })
+-- seats picked in the lobby; empty means any free seat
+local CHESS_SEATS = gt.array(gt.number({ integer = true, range = "[1, 3]" }), { count = "[0, 3]" })
 local CHESS_PROMOTION = gt.optional(
     gt.union(gt.literal("queen"), gt.literal("rook"), gt.literal("bishop"), gt.literal("knight"))
 )
@@ -23,7 +25,8 @@ return {
     -- buyItem = lib.event(gt.string({ bytes = "[1, 32]" })),
 
     -- chess (client -> server)
-    joinChessQueue = lib.event(), -- queue for the next match (also leaves a finished one)
+    -- queue in the picked seats for the next match (also leaves a finished one)
+    joinChessQueue = lib.event(CHESS_SEATS),
     leaveChessQueue = lib.event(),
     -- from, to, promotion (only when a pawn reaches the last rank)
     playChessMove = lib.event(

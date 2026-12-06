@@ -1,7 +1,8 @@
--- Server-authoritative chess state: the queue, every room and who is seated where.
+-- Server-authoritative chess state: the seat queue, every room and who is seated where.
 -- Only chessService writes here. Each player's client receives their own ChessLobbyView
 -- through CharmSync (see getLobbyView and gameStore.syncGetters).
 local Charm = require("@game/ReplicatedStorage/Packages/Charm")
+local chessMatch = require("@game/ReplicatedStorage/Shared/chess/match")
 local rules = require("@game/ReplicatedStorage/Shared/chess/rules")
 local types = require("@game/ReplicatedStorage/Shared/types")
 
@@ -11,13 +12,13 @@ local signal = Charm.signal
 -- One three player match and its players. Server only: clients get a ChessMatchView.
 export type Room = {
     id: number,
-    players: { Player }, -- index = seat
+    players: { Player }, -- index = seat; one player may hold several seats (Studio testing)
     userIds: { number }, -- kept so the view still names a player after they leave
     match: types.ChessMatch,
     lastMove: types.ChessMove?,
 }
 
-local getQueue, setQueue = signal({} :: { Player })
+local getQueue, setQueue = signal({} :: { [types.ChessSeat]: Player }) -- seat -> queued player
 local getRooms, setRooms = signal({} :: { [number]: Room })
 local getSeated, setSeated = signal({} :: { [Player]: number }) -- player -> room id
 
@@ -50,8 +51,21 @@ local function getLobbyView(player: Player): () -> types.ChessLobbyView
         getter = computed(function(): types.ChessLobbyView
             local roomId = getSeated()[player]
             local room = if roomId then getRooms()[roomId] else nil
+            local queue = getQueue()
+            local seats: { types.ChessSeatState } = {}
+            local queued = false
+            for seat = 1, chessMatch.SEATS do
+                local holder = queue[seat]
+                if holder == player then
+                    queued = true
+                    seats[seat] = "mine"
+                else
+                    seats[seat] = if holder then "taken" else "open"
+                end
+            end
             return {
-                queued = table.find(getQueue(), player) ~= nil,
+                queued = queued,
+                seats = seats,
                 match = if room then toMatchView(room) else nil,
             }
         end)

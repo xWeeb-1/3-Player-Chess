@@ -20,6 +20,10 @@ local isChessQueued = Charm.computed(function(): boolean
     local chess = getChess()
     return chess ~= nil and chess.queued
 end)
+local getChessSeats = Charm.computed(function(): { types.ChessSeatState }
+    local chess = getChess()
+    return if chess and chess.seats then chess.seats else { "open", "open", "open" }
+end)
 local getChessMatch = Charm.computed(function(): types.ChessMatchView?
     local chess = getChess()
     return if chess then chess.match else nil
@@ -37,6 +41,7 @@ return {
     -- chess
     getChess = getChess,
     isChessQueued = isChessQueued,
+    getChessSeats = getChessSeats,
     getChessMatch = getChessMatch,
 
     syncSetters = syncSetters,

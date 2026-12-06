@@ -75,9 +75,13 @@ export type ChessMatchView = {
     result: ChessResult?,
 }
 
+-- A queue seat as one player sees it: free, held by this player, or held by someone else.
+export type ChessSeatState = "open" | "mine" | "taken"
+
 -- Synced to each player under `chess/{UserId}`.
 export type ChessLobbyView = {
     queued: boolean,
+    seats: { ChessSeatState }, -- index = seat; who holds each seat in the queue
     match: ChessMatchView?, -- the player's current or just-finished match
 }
 
