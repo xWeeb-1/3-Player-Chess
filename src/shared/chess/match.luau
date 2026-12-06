@@ -51,6 +51,12 @@ local function colorForPly(ply: number): Color
     return if ply % 2 == 1 then "white" else "black"
 end
 
+-- The first ply at or after `ply` that `seat` plays. colorForPly of it is the colour that
+-- seat plays next (the client turns the board to face it).
+local function nextPlyForSeat(ply: number, seat: Seat): number
+    return ply + (seat - seatForPly(ply)) % SEATS
+end
+
 -- The seat that moves next.
 local function currentSeat(match: Match): Seat
     return seatForPly(match.ply)
@@ -106,6 +112,7 @@ return {
     newMatch = newMatch,
     seatForPly = seatForPly,
     colorForPly = colorForPly,
+    nextPlyForSeat = nextPlyForSeat,
     currentSeat = currentSeat,
     play = play,
 }

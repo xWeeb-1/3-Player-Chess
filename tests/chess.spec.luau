@@ -194,6 +194,19 @@ test("seats rotate while colours alternate", function()
     expectEqual(table.concat(colors), "wbwbwb")
 end)
 
+test("next ply for each seat", function()
+    -- ply 1: seat 1 moves now; seat 2 at ply 2, seat 3 at ply 3
+    expectEqual(match.nextPlyForSeat(1, 1), 1)
+    expectEqual(match.nextPlyForSeat(1, 2), 2)
+    expectEqual(match.nextPlyForSeat(1, 3), 3)
+    -- ply 2: seat 1 waits until ply 4, where it plays black
+    expectEqual(match.nextPlyForSeat(2, 1), 4)
+    expectEqual(match.colorForPly(match.nextPlyForSeat(2, 1)), "black")
+    expectEqual(match.nextPlyForSeat(5, 1), 7)
+    expectEqual(match.nextPlyForSeat(5, 2), 5)
+    expectEqual(match.nextPlyForSeat(5, 3), 6)
+end)
+
 test("only the current seat can move", function()
     local state = match.newMatch()
     local _, err = match.play(state, 2, cell("e2"), cell("e4"))

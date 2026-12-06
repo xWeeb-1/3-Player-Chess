@@ -1,3 +1,4 @@
+local ChessScreen = require("./ChessScreen")
 local Vide = require("@game/ReplicatedStorage/Packages/Vide")
 local px = require("../utils/px")
 
@@ -15,6 +16,9 @@ local function App()
         ResetOnSpawn = false,
 
         -- child components go here
+
+        -- chess
+        ChessScreen(),
     }
 end
 
